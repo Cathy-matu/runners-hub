@@ -1,4 +1,4 @@
-package com.example.hali
+package com.runnershub.app
 
 import io.flutter.embedding.android.FlutterActivity
 

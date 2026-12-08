@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "hali" "\0"
+            VALUE "CompanyName", "com.runnershub" "\0"
+            VALUE "FileDescription", "Runners Hub" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "hali" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "hali.exe" "\0"
-            VALUE "ProductName", "hali" "\0"
+            VALUE "InternalName", "runnershub" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.runnershub. All rights reserved." "\0"
+            VALUE "OriginalFilename", "runnershub.exe" "\0"
+            VALUE "ProductName", "Runners Hub" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

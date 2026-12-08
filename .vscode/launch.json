@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Runners Hub (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "chrome",
+      "flutterMode": "debug",
+      "env": {
+        "CHROME_EXECUTABLE": "/usr/bin/brave-browser"
+      }
+    }
+  ]
+}
