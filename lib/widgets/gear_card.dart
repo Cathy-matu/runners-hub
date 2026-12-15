@@ -29,7 +29,7 @@ class GearCard extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          GearImage(gear: gear, imageProvider: imageProvider),
+          GearImage(gear: gear, size: 72, imageProvider: imageProvider),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

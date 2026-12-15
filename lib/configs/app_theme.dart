@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Colour palette: white and near-black with a single orange accent.
-/// Flat surfaces, no glow, no gradients — the Nike way.
+/// Clean neutral surfaces with a warm orange accent.
 class AppColors {
   AppColors._();
 
@@ -22,10 +21,10 @@ class AppColors {
   static const Color red = Color(0xFFD30005);
 
   // --- Semantic roles ------------------------------------------------------
-  static const Color bg = white;
-  static const Color surface = grey100;
-  static const Color surfaceAlt = grey200;
-  static const Color border = grey200;
+  static const Color bg = Color(0xFFF6F7F9);
+  static const Color surface = white;
+  static const Color surfaceAlt = Color(0xFFF0F2F4);
+  static const Color border = Color(0xFFE7E9ED);
   static const Color danger = red;
 
   /// Text colour used on top of a primary (black) button.
@@ -58,8 +57,8 @@ class AppColors {
 
 class AppRadius {
   AppRadius._();
-  static const double card = 12;
-  static const double field = 12;
+  static const double card = 18;
+  static const double field = 14;
 
   /// Nike buttons are fully rounded pills.
   static const double pill = 999;
@@ -68,9 +67,13 @@ class AppRadius {
 class AppShadows {
   AppShadows._();
 
-  /// Flat design: no shadows. Kept as a list so existing `boxShadow:` usages
-  /// keep working and simply render nothing.
-  static const List<BoxShadow> soft = [];
+  static const List<BoxShadow> soft = [
+    BoxShadow(
+      color: Color(0x0C17212B),
+      blurRadius: 18,
+      offset: Offset(0, 6),
+    ),
+  ];
 }
 
 class AppText {
@@ -284,18 +287,20 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.white,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: Colors.transparent,
-        elevation: 0,
+        indicatorColor: Color(0x1FFA5400),
+        elevation: 4,
+        height: 72,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? AppColors.ink : AppColors.grey500,
+            color: selected ? AppColors.orange : AppColors.grey500,
+            size: 23,
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? AppColors.ink : AppColors.grey500,
           );

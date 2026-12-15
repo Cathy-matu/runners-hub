@@ -6,7 +6,7 @@ import 'package:runnershub/models/gear_item.dart';
 import 'package:runnershub/models/user_profile.dart';
 import 'package:runnershub/views/gear_selection_page.dart';
 import 'package:runnershub/views/main_user_page.dart';
-import 'package:runnershub/state/app_state.dart';
+import 'package:runnershub/controllers/app_controller.dart';
 import 'package:runnershub/configs/app_theme.dart';
 import 'package:runnershub/widgets/gear_card.dart';
 import 'package:runnershub/widgets/quantity_sheet.dart';
@@ -62,7 +62,7 @@ void main() {
 
   test('Signing in does not create a demo shopping bag', () async {
     SharedPreferences.setMockInitialValues({});
-    final state = AppState();
+    final state = AppController();
     const profile = UserProfile(
       name: 'New Runner',
       email: 'new@example.com',
@@ -77,7 +77,7 @@ void main() {
 
   test('Weekly distance updates cache per user', () async {
     SharedPreferences.setMockInitialValues({});
-    final state = AppState();
+    final state = AppController();
     const profile = UserProfile(
       name: 'Mileage Runner',
       email: 'runner@example.com',
@@ -122,12 +122,12 @@ void main() {
       rating: 4.9,
     );
 
-    final firstSession = AppState(clock: () => now);
+    final firstSession = AppController(clock: () => now);
     await firstSession.signIn(profile);
     await firstSession.addBagEntry(shoe, 1, selectedSize: 'EU 42', at: now);
     firstSession.dispose();
 
-    final reopenedSession = AppState(clock: () => now);
+    final reopenedSession = AppController(clock: () => now);
     await reopenedSession.signIn(profile);
     expect(reopenedSession.totalBagKes, 18500);
 
@@ -137,7 +137,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 10));
     reopenedSession.dispose();
 
-    final nextDaySession = AppState(clock: () => now);
+    final nextDaySession = AppController(clock: () => now);
     await nextDaySession.signIn(profile);
     expect(nextDaySession.bagEntries, isEmpty);
     nextDaySession.dispose();
@@ -161,7 +161,7 @@ void main() {
       rating: 4.8,
     );
 
-    final state = AppState(clock: () => now);
+    final state = AppController(clock: () => now);
     await state.signIn(profile);
     await state.addBagEntry(shades, 2, selectedSize: 'One Size', at: now);
     expect(state.totalBagKes, 8400);
@@ -192,8 +192,8 @@ void main() {
     expect(
       GearItem.fromJson({
         'id': 2,
-        'name': 'FinishLine 24-Medal Hanger',
-        'category': 'Medal Hangers',
+        'name': 'FinishLine 24-Medal Holder',
+        'category': 'Medal Holders',
         'size_spec': 'Brushed Steel · 45 cm',
         'price_kes': 3200,
         'weight_grams': 680,
@@ -284,7 +284,7 @@ void main() {
   testWidgets('Store catalog filters by category and search query',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final state = AppState();
+    final state = AppController();
     state.addGear(const GearItem(
       id: '1',
       name: 'AeroStride Carbon Pro',
@@ -299,8 +299,8 @@ void main() {
     ));
     state.addGear(const GearItem(
       id: '2',
-      name: 'FinishLine 24-Medal Hanger',
-      category: 'Medal Hangers',
+      name: 'FinishLine 24-Medal Holder',
+      category: 'Medal Holders',
       sizeSpec: 'Brushed Steel · 45 cm',
       priceKes: 3200,
       weightGrams: 680,
@@ -321,25 +321,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('AeroStride Carbon Pro'), findsOneWidget);
-    expect(find.text('FinishLine 24-Medal Hanger'), findsOneWidget);
+    expect(find.text('FinishLine 24-Medal Holder'), findsOneWidget);
     expect(find.text('Volt / Black'), findsOneWidget);
 
     await tester.drag(find.byType(ListView).first, const Offset(-300, 0));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Medal Hangers'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Medal Holders'));
     await tester.pumpAndSettle();
 
-    expect(find.text('FinishLine 24-Medal Hanger'), findsOneWidget);
+    expect(find.text('FinishLine 24-Medal Holder'), findsOneWidget);
     expect(find.text('AeroStride Carbon Pro'), findsNothing);
 
     state.dispose();
   });
 
-  testWidgets('Store dashboard renders bag, checkout, and recent orders',
+  testWidgets('Store navigation opens dashboard, bag, gear, and profile',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final now = DateTime(2026, 12, 8, 10, 30);
-    final state = AppState(clock: () => now);
+    final state = AppController(clock: () => now);
     await state.signIn(const UserProfile(
       name: 'Wanjiku Kamau',
       email: 'wanjiku@example.com',
@@ -376,22 +376,16 @@ void main() {
     expect(find.text('Admin portal'), findsNothing);
 
     await tester.scrollUntilVisible(
-      find.text('Checkout Bag · KES 9,600'),
+      find.text('Explore gear'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Checkout Bag · KES 9,600'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Summit 12L Hydration Vest'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Summit 12L Hydration Vest'), findsOneWidget);
+    expect(find.text('Explore gear'), findsOneWidget);
+    expect(find.text('Your bag'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Runner Profile'), findsOneWidget);
+    expect(find.text('Your profile'), findsOneWidget);
     expect(find.text('wanjiku@example.com'), findsOneWidget);
 
     await tester.tap(find.text('Gear'));
@@ -400,7 +394,8 @@ void main() {
 
     await tester.tap(find.text('Bag'));
     await tester.pumpAndSettle();
-    expect(find.text('Your Bag'), findsOneWidget);
+    expect(find.text('Your bag'), findsOneWidget);
+    expect(find.text('Continue to checkout · KES 9,600'), findsOneWidget);
     expect(find.text('Summit 12L Hydration Vest'), findsOneWidget);
 
     await tester.tap(find.text('Home'));

@@ -11,7 +11,7 @@ class GearCategories {
     'Shorts',
     'Vests',
     'Outfits',
-    'Medal Hangers',
+    'Medal Holders',
     'Accessories',
   ];
 
@@ -27,7 +27,7 @@ class GearCategories {
       case 'Vests':
       case 'Outfits':
         return ['S', 'M', 'L', 'XL'];
-      case 'Medal Hangers':
+      case 'Medal Holders':
         return ['Standard 45cm', 'XL 60cm'];
       case 'Shades':
       case 'Accessories':

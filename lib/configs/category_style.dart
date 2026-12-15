@@ -15,7 +15,7 @@ Color categoryColor(String category) {
       return AppColors.success;
     case 'Outfits':
       return AppColors.grey500;
-    case 'Medal Hangers':
+    case 'Medal Holders':
       return AppColors.gold;
     case 'Accessories':
       return AppColors.link;
@@ -55,7 +55,7 @@ IconData categoryIcon(String category) {
       return Icons.layers_outlined;
     case 'Outfits':
       return Icons.checkroom_outlined;
-    case 'Medal Hangers':
+    case 'Medal Holders':
       return Icons.emoji_events_outlined;
     case 'Accessories':
       return Icons.watch_outlined;

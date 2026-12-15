@@ -4,7 +4,7 @@ import '../views/gear_selection_page.dart';
 import '../views/main_user_page.dart';
 import '../views/runner_onboarding_page.dart';
 import '../views/sign_up_page.dart';
-import '../state/app_state.dart';
+import '../controllers/app_controller.dart';
 
 class SignUpArguments {
   const SignUpArguments({
@@ -31,7 +31,7 @@ class Routes {
   static const String catalog = '/catalog';
 
   /// Builds the page for [settings]. Store pages require a signed-in runner.
-  static Route<dynamic> generate(RouteSettings settings, AppState state) {
+  static Route<dynamic> generate(RouteSettings settings, AppController state) {
     final Widget page;
     switch (settings.name) {
       case onboarding:
