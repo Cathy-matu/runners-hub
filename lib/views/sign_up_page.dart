@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../services/api_services.dart';
+import '../controllers/sign_up_controller.dart';
 import '../configs/routes.dart';
-import '../state/app_state.dart';
+import '../controllers/app_controller.dart';
 import '../configs/app_theme.dart';
 import '../utils/validators.dart';
 import '../widgets/app_card.dart';
@@ -30,6 +30,7 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
+  final _controller = SignUpController();
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
@@ -63,19 +64,15 @@ class _SignUpPageState extends State<SignUpPage> {
     });
 
     try {
-      final profile = _isLogin
-          ? await ApiService.loginUser(
-              email: _email.text.trim(),
-              password: _password.text,
-            )
-          : await ApiService.registerUser(
-              name: _name.text.trim(),
-              email: _email.text.trim(),
-              password: _password.text,
-              focus: widget.focus,
-              shoeSizeEu: widget.shoeSizeEu,
-              weeklyKm: widget.weeklyKm,
-            );
+      final profile = await _controller.authenticate(
+        isLogin: _isLogin,
+        name: _name.text.trim(),
+        email: _email.text.trim(),
+        password: _password.text,
+        focus: widget.focus,
+        shoeSizeEu: widget.shoeSizeEu,
+        weeklyKm: widget.weeklyKm,
+      );
       if (!mounted) return;
 
       await state.signIn(profile);

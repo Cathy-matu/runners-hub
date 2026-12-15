@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../controllers/gear_selection_controller.dart';
 import '../models/gear_item.dart';
 import '../configs/routes.dart';
-import '../state/app_state.dart';
+import '../controllers/app_controller.dart';
 import '../configs/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/backdrop.dart';
@@ -23,6 +24,7 @@ class GearSelectionPage extends StatefulWidget {
 }
 
 class _GearSelectionPageState extends State<GearSelectionPage> {
+  final _controller = GearSelectionController();
   final _search = TextEditingController();
   String _query = '';
   String _category = GearCategories.all;
@@ -41,19 +43,6 @@ class _GearSelectionPageState extends State<GearSelectionPage> {
     super.dispose();
   }
 
-  List<GearItem> _filtered(List<GearItem> items) {
-    final q = _query.trim().toLowerCase();
-    return items.where((item) {
-      final inCategory =
-          _category == GearCategories.all || item.category == _category;
-      final matches = q.isEmpty ||
-          item.name.toLowerCase().contains(q) ||
-          item.category.toLowerCase().contains(q) ||
-          item.sizeSpec.toLowerCase().contains(q);
-      return inCategory && matches;
-    }).toList();
-  }
-
   Future<void> _pick(GearItem gear) async {
     final state = AppScope.read(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -62,9 +51,10 @@ class _GearSelectionPageState extends State<GearSelectionPage> {
     final selection = await showQuantitySheet(context, gear: gear);
     if (selection == null || !mounted) return;
 
-    await state.addBagEntry(
-      gear,
-      selection.quantity,
+    await _controller.addToBag(
+      state: state,
+      gear: gear,
+      quantity: selection.quantity,
       selectedSize: selection.selectedSize,
     );
     if (!mounted) return;
@@ -84,12 +74,17 @@ class _GearSelectionPageState extends State<GearSelectionPage> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final items = _filtered(state.gear);
+    final items = _controller.filterGear(
+      state.gear,
+      query: _query,
+      category: _category,
+    );
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         scrolledUnderElevation: 0,
+        centerTitle: false,
         leading: widget.embedded
             ? null
             : IconButton(
@@ -107,15 +102,17 @@ class _GearSelectionPageState extends State<GearSelectionPage> {
           children: [
             // ---- Search ----
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: TextField(
                 controller: _search,
                 onChanged: (value) => setState(() => _query = value),
                 cursorColor: AppColors.neon,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Search shoes, shades, shorts, vests…',
+                  hintText: 'Search shoes, shades, apparel…',
                   prefixIcon: const Icon(Icons.search_rounded),
+                  filled: true,
+                  fillColor: AppColors.surface,
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(

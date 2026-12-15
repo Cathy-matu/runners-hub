@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,7 +5,8 @@ import '../models/bag_entry.dart';
 import '../models/order_record.dart';
 import '../models/user_profile.dart';
 import '../configs/routes.dart';
-import '../state/app_state.dart';
+import '../controllers/app_controller.dart';
+import '../controllers/main_user_controller.dart';
 import '../configs/app_theme.dart';
 import '../utils/format.dart';
 import '../utils/validators.dart';
@@ -15,7 +14,6 @@ import '../widgets/app_card.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/backdrop.dart';
 import '../widgets/gear_image.dart';
-import '../widgets/gradient_button.dart';
 import '../widgets/quantity_sheet.dart';
 import '../widgets/spec_pill.dart';
 import 'gear_selection_page.dart';
@@ -29,11 +27,12 @@ class MainUserPage extends StatefulWidget {
 }
 
 class _MainUserPageState extends State<MainUserPage> {
+  final _controller = MainUserController();
   int _selectedTab = 0;
 
-  Future<void> _checkout(BuildContext context, AppState state) async {
+  Future<void> _checkout(BuildContext context, AppController state) async {
     final messenger = ScaffoldMessenger.of(context);
-    final order = await state.checkoutBag();
+    final order = await _controller.checkout(state);
     if (!context.mounted) return;
     if (order == null) {
       final err = state.checkoutError;
@@ -61,8 +60,8 @@ class _MainUserPageState extends State<MainUserPage> {
     final user = state.user;
     if (user == null) return const Scaffold(body: SizedBox.shrink());
 
-    final entries = state.bagEntries;
     final orders = state.orders;
+    final firstName = user.firstName;
 
     return Scaffold(
       body: IndexedStack(
@@ -75,7 +74,10 @@ class _MainUserPageState extends State<MainUserPage> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                      child: _Header(user: user, state: state),
+                      child: _WelcomeCard(
+                        user: user,
+                        onProfileTap: () => setState(() => _selectedTab = 3),
+                      ),
                     ),
                   ),
                   if (state.bagPersistenceError case final error?)
@@ -116,112 +118,100 @@ class _MainUserPageState extends State<MainUserPage> {
                   ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-                      child: _ConnectionStatus(user: user, state: state),
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                      child: GradientButton(
-                        label: 'Browse Running Gear',
-                        icon: Icons.storefront_rounded,
-                        onPressed: () =>
-                            Navigator.of(context).pushNamed(Routes.catalog),
-                      ),
-                    ),
-                  ),
-                  if (entries.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                        child: SizedBox(
-                          height: 52,
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: state.isCheckingOut
-                                ? null
-                                : () => _checkout(context, state),
-                            icon: state.isCheckingOut
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2),
-                                  )
-                                : const Icon(
-                                    Icons.shopping_cart_checkout_rounded),
-                            label: Text(
-                              state.isCheckingOut
-                                  ? 'Placing Order...'
-                                  : 'Checkout Bag · ${fmtKes(state.totalBagKes)}',
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.neon,
-                              side: const BorderSide(color: AppColors.neon),
-                              textStyle: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.card),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
+                      child: _SectionTitle(
+                        title: 'QUICK ACCESS',
+                        subtitle: 'Pick up where you left off',
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Row(
                         children: [
-                          const Text('YOUR BAG', style: AppText.label),
-                          const Spacer(),
-                          Text(
-                            '${state.totalBagItems} ${state.totalBagItems == 1 ? 'item' : 'items'}',
-                            style: AppText.caption,
+                          Expanded(
+                            child: _QuickAccessCard(
+                              icon: Icons.directions_run_rounded,
+                              title: 'Explore gear',
+                              subtitle: 'Find your next essential',
+                              onTap: () => setState(() => _selectedTab = 1),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _QuickAccessCard(
+                              icon: Icons.shopping_bag_rounded,
+                              title: 'Your bag',
+                              subtitle:
+                                  '${state.totalBagItems} ${state.totalBagItems == 1 ? 'item' : 'items'} ready',
+                              onTap: () => setState(() => _selectedTab = 2),
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  if (entries.isEmpty)
-                    const SliverToBoxAdapter(child: _EmptyBag())
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                      sliver: SliverList.separated(
-                        itemCount: entries.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) =>
-                            _BagTile(entry: entries[index]),
-                      ),
-                    ),
                   if (orders.isNotEmpty) ...[
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                        padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
                         child: Row(
                           children: [
-                            const Text('RECENT ORDERS', style: AppText.label),
+                            const Expanded(
+                              child: _SectionTitle(
+                                title: 'RECENT ORDERS',
+                                subtitle: 'Your latest store activity',
+                              ),
+                            ),
                             const Spacer(),
-                            Text(
-                              '${orders.length} ${orders.length == 1 ? 'order' : 'orders'}',
-                              style: AppText.caption,
+                            TextButton(
+                              onPressed: () => setState(() => _selectedTab = 2),
+                              child: const Text('View all'),
                             ),
                           ],
                         ),
                       ),
                     ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-                      sliver: SliverList.separated(
-                        itemCount: orders.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) =>
-                            _OrderTile(order: orders[index]),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+                        child: _OrderTile(order: orders.first),
+                      ),
+                    ),
+                  ] else ...[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
+                        child: AppCard(
+                          padding: const EdgeInsets.all(18),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.receipt_long_outlined,
+                                color: AppColors.orange,
+                                size: 24,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Your running kit starts here',
+                                      style: AppText.title,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Browse the store to find gear for your $firstName runs.',
+                                      style: AppText.caption,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -240,23 +230,31 @@ class _MainUserPageState extends State<MainUserPage> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTab,
         onDestinationSelected: (index) => setState(() => _selectedTab = index),
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: 'Home',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.directions_run_outlined),
             selectedIcon: Icon(Icons.directions_run_rounded),
             label: 'Gear',
           ),
           NavigationDestination(
-            icon: Icon(Icons.shopping_bag_outlined),
-            selectedIcon: Icon(Icons.shopping_bag_rounded),
+            icon: Badge(
+              isLabelVisible: state.totalBagItems > 0,
+              label: Text('${state.totalBagItems}'),
+              child: const Icon(Icons.shopping_bag_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: state.totalBagItems > 0,
+              label: Text('${state.totalBagItems}'),
+              child: const Icon(Icons.shopping_bag_rounded),
+            ),
             label: 'Bag',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded),
             label: 'Profile',
@@ -270,11 +268,12 @@ class _MainUserPageState extends State<MainUserPage> {
 class _BagPage extends StatelessWidget {
   const _BagPage({required this.state, required this.onCheckout});
 
-  final AppState state;
+  final AppController state;
   final VoidCallback onCheckout;
 
   @override
   Widget build(BuildContext context) {
+    final total = state.totalBagKes;
     final entries = state.bagEntries;
     final orders = state.orders;
 
@@ -284,8 +283,18 @@ class _BagPage extends StatelessWidget {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-                child: Text('Your Bag', style: AppText.h1),
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Your bag', style: AppText.h1),
+                    const SizedBox(height: 5),
+                    Text(
+                      '${state.totalBagItems} ${state.totalBagItems == 1 ? 'item' : 'items'} · ${fmtKes(total)}',
+                      style: AppText.caption,
+                    ),
+                  ],
+                ),
               ),
             ),
             if (state.bagPersistenceError case final error?)
@@ -311,7 +320,7 @@ class _BagPage extends StatelessWidget {
             if (entries.isNotEmpty)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
                   child: SizedBox(
                     height: 52,
                     width: double.infinity,
@@ -326,8 +335,8 @@ class _BagPage extends StatelessWidget {
                           : const Icon(Icons.shopping_cart_checkout_rounded),
                       label: Text(
                         state.isCheckingOut
-                            ? 'Placing Order...'
-                            : 'Checkout Bag · ${fmtKes(state.totalBagKes)}',
+                            ? 'Placing order…'
+                            : 'Continue to checkout · ${fmtKes(total)}',
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.neon,
@@ -415,14 +424,33 @@ class _RunnerProfilePage extends StatelessWidget {
   const _RunnerProfilePage({required this.user, required this.state});
 
   final UserProfile user;
-  final AppState state;
+  final AppController state;
 
   void _signOut(BuildContext context) {
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      Routes.onboarding,
-      (route) => false,
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text('You can sign back in to access your running hub.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                Routes.onboarding,
+                (route) => false,
+              );
+              state.signOut();
+            },
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
     );
-    state.signOut();
   }
 
   @override
@@ -432,21 +460,26 @@ class _RunnerProfilePage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
           children: [
-            const Text('Runner Profile', style: AppText.h1),
+            const Text('Your profile', style: AppText.h1),
+            const SizedBox(height: 5),
+            const Text(
+              'Your running details and account settings.',
+              style: AppText.caption,
+            ),
             const SizedBox(height: 20),
             AppCard(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
                   CircleAvatar(
-                    radius: 28,
-                    backgroundColor: AppColors.neon.withValues(alpha: 0.18),
+                    radius: 30,
+                    backgroundColor: AppColors.orange.withValues(alpha: 0.12),
                     child: Text(
                       user.firstName.characters.first.toUpperCase(),
-                      style: AppText.h2.copyWith(color: AppColors.neon),
+                      style: AppText.h2.copyWith(color: AppColors.orange),
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,6 +487,16 @@ class _RunnerProfilePage extends StatelessWidget {
                         Text(user.name, style: AppText.title),
                         const SizedBox(height: 4),
                         Text(user.email, style: AppText.caption),
+                        const SizedBox(height: 10),
+                        _Pill(
+                          icon: Icons.directions_run_rounded,
+                          label: switch (user.focus) {
+                            'race' => 'Road & Race',
+                            'trail' => 'Trail & Ultra',
+                            _ => 'Daily Training',
+                          },
+                          color: AppColors.orange,
+                        ),
                       ],
                     ),
                   ),
@@ -462,8 +505,6 @@ class _RunnerProfilePage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _WeeklyMileageCard(user: user, state: state),
-            const SizedBox(height: 16),
-            _ConnectionStatus(user: user, state: state),
             const SizedBox(height: 24),
             OutlinedButton.icon(
               onPressed: () => _signOut(context),
@@ -482,68 +523,184 @@ class _RunnerProfilePage extends StatelessWidget {
   }
 }
 
-// ----------------------------------------------------------------- header
+// --------------------------------------------------------------- dashboard
 
-class _Header extends StatelessWidget {
-  const _Header({required this.user, required this.state});
+class _WelcomeCard extends StatelessWidget {
+  const _WelcomeCard({required this.user, required this.onProfileTap});
 
   final UserProfile user;
-  final AppState state;
+  final VoidCallback onProfileTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: SizedBox(
+        height: 206,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/backgrounds/nairobi_running_club.jpg',
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, 0.62),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x33000000),
+                    Color(0xA6000000),
+                    Color(0xE6000000),
+                  ],
+                  stops: [0, 0.48, 1],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.directions_run_rounded,
+                        color: AppColors.white,
+                        size: 19,
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'RUNNERS HUB',
+                        style: TextStyle(
+                          color: AppColors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      const Spacer(),
+                      Material(
+                        color: AppColors.white.withValues(alpha: 0.18),
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: onProfileTap,
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: CircleAvatar(
+                              radius: 19,
+                              backgroundColor: AppColors.white,
+                              child: Text(
+                                user.firstName.characters.first.toUpperCase(),
+                                style: const TextStyle(
+                                  color: AppColors.ink,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  Text(
+                    fmtDate(DateTime.now()).toUpperCase(),
+                    style: const TextStyle(
+                      color: Color(0xFFD8DDE2),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Welcome back, ${user.firstName}!',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.white,
+                      fontSize: 28,
+                      height: 1.05,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, this.subtitle});
+
+  final String title;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(fmtDate(DateTime.now()), style: AppText.caption),
-                  const SizedBox(height: 4),
-                  Text('Welcome back, ${user.firstName}!', style: AppText.h1),
-                ],
-              ),
-            ),
-            PopupMenuButton<String>(
-              tooltip: 'Menu',
-              color: AppColors.surfaceAlt,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.card),
-              ),
-              icon: const Icon(Icons.more_vert_rounded),
-              onSelected: (_) {
-                final nav = Navigator.of(context);
-                nav.pushNamedAndRemoveUntil(
-                  Routes.onboarding,
-                  (r) => false,
-                );
-                state.signOut();
-              },
-              itemBuilder: (context) => const [
-                PopupMenuItem(
-                  value: 'signout',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.logout_rounded),
-                    title: Text('Sign out'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        _Pill(
-          icon: Icons.straighten_rounded,
-          label: 'EU ${user.shoeSizeEu.toStringAsFixed(0)}',
-          color: AppColors.sky,
-        ),
+        Text(title, style: AppText.label),
+        if (subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(subtitle!, style: AppText.caption),
+        ],
       ],
+    );
+  }
+}
+
+class _QuickAccessCard extends StatelessWidget {
+  const _QuickAccessCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.orange.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(icon, color: AppColors.orange, size: 21),
+          ),
+          const SizedBox(height: 15),
+          Text(title, style: AppText.title),
+          const SizedBox(height: 3),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.caption,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -582,69 +739,11 @@ class _Pill extends StatelessWidget {
   }
 }
 
-class _ConnectionStatus extends StatefulWidget {
-  const _ConnectionStatus({required this.user, required this.state});
-
-  final UserProfile user;
-  final AppState state;
-
-  @override
-  State<_ConnectionStatus> createState() => _ConnectionStatusState();
-}
-
-class _ConnectionStatusState extends State<_ConnectionStatus> {
-  @override
-  void initState() {
-    super.initState();
-    if (widget.user.authToken != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(widget.state.checkDatabaseConnection());
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final authenticated = widget.user.authToken != null;
-    final databaseConnected = widget.state.databaseConnected;
-    final databaseLabel = databaseConnected == true
-        ? 'DATABASE CONNECTED'
-        : widget.state.isCheckingDatabase
-            ? 'CHECKING DATABASE'
-            : authenticated
-                ? 'DATABASE UNAVAILABLE'
-                : 'DATABASE NOT CHECKED';
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        _Pill(
-          icon: authenticated
-              ? Icons.verified_user_rounded
-              : Icons.person_outline_rounded,
-          label: authenticated ? 'AUTHENTICATED' : 'LOCAL SESSION',
-          color: authenticated ? AppColors.success : AppColors.textMuted,
-        ),
-        _Pill(
-          icon: databaseConnected == true
-              ? Icons.storage_rounded
-              : Icons.cloud_off_rounded,
-          label: databaseLabel,
-          color: databaseConnected == true
-              ? AppColors.success
-              : AppColors.textMuted,
-        ),
-      ],
-    );
-  }
-}
-
 class _WeeklyMileageCard extends StatelessWidget {
   const _WeeklyMileageCard({required this.user, required this.state});
 
   final UserProfile user;
-  final AppState state;
+  final AppController state;
 
   Future<void> _editDistance(BuildContext context) async {
     final result = await showDialog<_DistanceEditResult>(
@@ -663,23 +762,36 @@ class _WeeklyMileageCard extends StatelessWidget {
       _ => 'Daily Training',
     };
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(18, 16, 14, 14),
+      padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text('WEEKLY MILEAGE', style: AppText.label),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.orange.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.route_rounded,
+                  size: 19,
+                  color: AppColors.orange,
+                ),
               ),
+              const SizedBox(width: 11),
+              const Expanded(
+                  child: Text('Weekly mileage', style: AppText.title)),
               _Pill(
                 icon: Icons.track_changes_rounded,
                 label: focusLabel,
-                color: AppColors.neon,
+                color: AppColors.orange,
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
@@ -691,19 +803,38 @@ class _WeeklyMileageCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${user.weeklyKm.toStringAsFixed(1)} km / wk',
-                          style: AppText.h1.copyWith(fontSize: 28),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              user.weeklyKm.toStringAsFixed(1),
+                              style: AppText.h1.copyWith(fontSize: 32),
+                            ),
+                            const SizedBox(width: 7),
+                            const Text('km / week', style: AppText.caption),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        const Text('Tap to enter exact mileage',
-                            style: AppText.caption),
+                        const SizedBox(height: 5),
+                        const Row(
+                          children: [
+                            Icon(Icons.edit_outlined,
+                                size: 14, color: AppColors.textMuted),
+                            SizedBox(width: 4),
+                            Text('Tap to edit your weekly target',
+                                style: AppText.caption),
+                          ],
+                        ),
                       ],
                     ),
                   ),
                 ),
               ),
               IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.surfaceAlt,
+                  foregroundColor: AppColors.textMuted,
+                ),
                 tooltip: 'Decrease weekly mileage by 5 km',
                 onPressed: user.weeklyKm <= 5
                     ? null
@@ -714,6 +845,10 @@ class _WeeklyMileageCard extends StatelessWidget {
                 color: AppColors.textMuted,
               ),
               IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.orange.withValues(alpha: 0.1),
+                  foregroundColor: AppColors.orange,
+                ),
                 tooltip: 'Increase weekly mileage by 5 km',
                 onPressed: user.weeklyKm >= 250
                     ? null

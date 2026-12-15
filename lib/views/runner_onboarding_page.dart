@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../controllers/runner_onboarding_controller.dart';
 import '../configs/routes.dart';
 import '../configs/app_theme.dart';
 import '../widgets/app_card.dart';
@@ -16,6 +17,7 @@ class RunnerOnboardingPage extends StatefulWidget {
 }
 
 class _RunnerOnboardingPageState extends State<RunnerOnboardingPage> {
+  final _controller = RunnerOnboardingController();
   final _formKey = GlobalKey<FormState>();
   final _shoeSize = TextEditingController(text: '42');
   final _weeklyKm = TextEditingController(text: '30');
@@ -37,7 +39,7 @@ class _RunnerOnboardingPageState extends State<RunnerOnboardingPage> {
     final km = _weeklyDistanceKm!;
     Navigator.of(context).pushNamed(
       Routes.signUp,
-      arguments: SignUpArguments(
+      arguments: _controller.signUpArguments(
         focus: _focus,
         shoeSizeEu: shoe,
         weeklyKm: km,

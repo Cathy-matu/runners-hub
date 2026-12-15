@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'configs/routes.dart';
-import 'state/app_state.dart';
+import 'controllers/app_controller.dart';
 import 'configs/app_theme.dart';
 
 void main() {
@@ -12,7 +12,7 @@ void main() {
   runApp(const RunnersHubApp());
 }
 
-/// Root widget. Owns the single [AppState] and exposes it to the whole tree
+/// Root widget. Owns the single [AppController] and exposes it to the whole tree
 /// through [AppScope] (an InheritedNotifier, so no extra packages are needed).
 class RunnersHubApp extends StatefulWidget {
   const RunnersHubApp({super.key});
@@ -22,7 +22,7 @@ class RunnersHubApp extends StatefulWidget {
 }
 
 class _RunnersHubAppState extends State<RunnersHubApp> {
-  final AppState _state = AppState();
+  final AppController _state = AppController();
 
   @override
   void dispose() {

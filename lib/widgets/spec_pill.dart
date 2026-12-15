@@ -9,10 +9,12 @@ class SpecPill extends StatelessWidget {
     super.key,
     required this.text,
     required this.color,
+    this.leading,
   });
 
   final String text;
   final Color color;
+  final IconData? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -22,13 +24,22 @@ class SpecPill extends StatelessWidget {
         color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (leading != null) ...[
+            Icon(leading, size: 14, color: color),
+            const SizedBox(width: 3),
+          ],
+          Text(
+            text,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -67,8 +78,9 @@ class SpecPillRow extends StatelessWidget {
           color: stock > 0 ? AppColors.apparel : AppColors.danger,
         ),
         SpecPill(
-          text: '★ ${rating.toStringAsFixed(1)}',
+          text: rating.toStringAsFixed(1),
           color: AppColors.accessories,
+          leading: Icons.star_rounded,
         ),
       ],
     );

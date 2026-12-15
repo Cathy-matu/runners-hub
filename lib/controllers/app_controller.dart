@@ -10,11 +10,10 @@ import '../models/gear_item.dart';
 import '../models/order_record.dart';
 import '../models/user_profile.dart';
 
-/// App-wide state. Store catalog, accounts, and bags sync with the API and
-/// cache locally on the device. Screens read it through [AppScope] and rebuild
-/// on [notifyListeners].
-class AppState extends ChangeNotifier with WidgetsBindingObserver {
-  AppState({DateTime Function()? clock})
+/// Shared application controller for user, catalog, mileage, bag, and orders.
+/// Views read it through [AppScope] and rebuild when it notifies listeners.
+class AppController extends ChangeNotifier with WidgetsBindingObserver {
+  AppController({DateTime Function()? clock})
       : _gear = [],
         _clock = clock ?? DateTime.now,
         _currentDay = _dateKey((clock ?? DateTime.now)()) {
@@ -681,23 +680,23 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 }
 
-/// Makes [AppState] available to the widget tree.
-class AppScope extends InheritedNotifier<AppState> {
+/// Makes [AppController] available to the widget tree.
+class AppScope extends InheritedNotifier<AppController> {
   const AppScope({
     super.key,
-    required AppState super.notifier,
+    required AppController super.notifier,
     required super.child,
   });
 
   /// Use inside `build` – the widget rebuilds when the state changes.
-  static AppState of(BuildContext context) {
+  static AppController of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'No AppScope found above this context');
     return scope!.notifier!;
   }
 
   /// Use inside callbacks – reads the state without subscribing to changes.
-  static AppState read(BuildContext context) {
+  static AppController read(BuildContext context) {
     final scope = context.getInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'No AppScope found above this context');
     return scope!.notifier!;

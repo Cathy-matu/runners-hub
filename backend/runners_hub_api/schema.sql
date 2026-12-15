@@ -117,62 +117,86 @@ FROM (
   SELECT 'AeroStride Carbon Pro' AS name, 'Shoes' AS category,
     'Cloud / Charcoal' AS colorway,
          'EU 39-45 · Carbon Plate' AS size_spec,
-    'assets/products/pexels_shoe_neutral.jpg' AS image_url,
+    'assets/products/1.png' AS image_url,
          18500 AS price_kes, 205 AS weight_grams, 14 AS stock, 4.9 AS rating
   UNION ALL SELECT 'TerraTrail Grip GTX', 'Shoes', 'Volt / Forest',
-    'EU 38-46 · Trail Lug', 'assets/products/pexels_trail_run.jpg',
+    'EU 38-46 · Trail Lug', 'assets/products/2.png',
     15200, 268, 9, 4.8
   UNION ALL SELECT 'Velocity Polarized Shades', 'Shades', 'Cobalt',
-    'UV400 · Anti-Bounce Frame', 'assets/products/pexels_sport_eyewear.jpg',
+    'UV400 · Anti-Bounce Frame', 'assets/products/shade1.png',
     4200, 24, 22, 4.8
   UNION ALL SELECT 'Horizon Photochromic Shades', 'Shades', 'Smoke / Ice',
-    'Auto-Tint · Ventilated', 'assets/products/pexels_sport_eyewear.jpg',
+    'Auto-Tint · Ventilated', 'assets/products/shade2.png',
     5800, 26, 11, 4.9
   UNION ALL SELECT 'PaceSplit 5" Running Shorts', 'Shorts', 'Onyx',
-    'S-XL · Built-in Liner', 'assets/products/pexels_running_shorts.jpg',
+    'S-XL · Built-in Liner', 'assets/products/shorts1.png',
     3400, 115, 28, 4.7
   UNION ALL SELECT 'Summit 12L Hydration Vest', 'Vests', 'Alpine / Ember',
-    'S/M/L · Dual 500ml Flasks', 'assets/products/pexels_hydration_pack.jpg',
+    'S/M/L · Dual 500ml Flasks', 'assets/products/RunningVest.png',
     9600, 190, 12, 4.9
   UNION ALL SELECT 'Tempo Aero Race Kit', 'Outfits', 'Cobalt / Coral',
     'S-XL · Singlet & Half-Tight', 'assets/products/pexels_activewear.jpg',
     8900, 175, 15, 4.8
-  UNION ALL SELECT 'FinishLine 24-Medal Hanger', 'Medal Hangers', 'Gold',
-    'Brushed Steel · 45 cm', 'assets/products/pexels_race_medal.jpg',
+  UNION ALL SELECT 'FinishLine 24-Medal Holder', 'Medal Holders', 'Gold',
+    'Brushed Steel · 45 cm', 'assets/products/MedalHolder.png',
     3200, 680, 19, 4.9
-  UNION ALL SELECT 'Marathon Wall Display Rack', 'Medal Hangers', 'Graphite',
-    'Steel + Bib Clips · 36 Medals', 'assets/products/pexels_marathon.jpg',
+  UNION ALL SELECT 'Marathon Medal Holder', 'Medal Holders', 'Graphite',
+    'Steel + Bib Clips · 36 Medals', 'assets/products/MedalRUN.png',
     4500, 840, 10, 5.0
   UNION ALL SELECT 'ZeroBlister Merino Socks', 'Accessories', 'Lime / Black',
     'EU 36-46 · 2-Pack', 'assets/products/pexels_lacing_shoes.jpg',
     1800, 65, 40, 4.8
   UNION ALL SELECT 'AeroStride Carbon Pro - Volt', 'Shoes', 'Volt / Black',
-    'EU 39-45 · Carbon Plate', 'assets/products/pexels_shoe_color.jpg',
+    'EU 39-45 · Carbon Plate', 'assets/products/3.png',
     18700, 202, 10, 4.9
   UNION ALL SELECT 'AeroStride Track Flex - Sky Blue', 'Shoes', 'Sky Blue / White',
-    'EU 38-46 · Daily Cushion', 'assets/products/pexels_shoe_track.jpg',
+    'EU 38-46 · Daily Cushion', 'assets/products/4.png',
     12400, 238, 18, 4.7
   UNION ALL SELECT 'TerraTrail Edge - Ember', 'Shoes', 'Ember / Graphite',
-    'EU 39-46 · Rugged Grip', 'assets/products/pexels_city_runner.jpg',
+    'EU 39-46 · Rugged Grip', 'assets/products/5.png',
     14600, 274, 8, 4.8
+  UNION ALL SELECT 'TempoRise Daily Trainer - Coral', 'Shoes', 'Coral / White',
+    'EU 38-46 · Daily Cushion', 'assets/products/6.png',
+    11800, 236, 14, 4.7
+  UNION ALL SELECT 'TrailPace Grip Runner - Lime', 'Shoes', 'Lime / Graphite',
+    'EU 39-46 · Trail Lug', 'assets/products/7.png',
+    14200, 268, 9, 4.8
+  UNION ALL SELECT 'CloudFlow Tempo Runner - Rose', 'Shoes', 'Rose / White',
+    'EU 38-45 · Responsive Cushion', 'assets/products/8.png',
+    13600, 228, 13, 4.7
+  UNION ALL SELECT 'CityStride Lightweight Trainer - Onyx', 'Shoes', 'Onyx / Volt',
+    'EU 38-46 · Lightweight Mesh', 'assets/products/9.png',
+    10900, 214, 18, 4.6
+  UNION ALL SELECT 'EndurancePro Distance Runner - Blue', 'Shoes', 'Blue / White',
+    'EU 39-46 · Max Cushion', 'assets/products/10.png',
+    15900, 248, 12, 4.8
   UNION ALL SELECT 'Velocity Sport Wrap - Lime', 'Shades', 'Lime / Smoke',
-    'UV400 · Polarized Lens', 'assets/products/pexels_sport_eyewear.jpg',
+    'UV400 · Polarized Lens', 'assets/products/shade3.png',
     3900, 23, 16, 4.6
   UNION ALL SELECT 'Horizon Photochromic - Rose', 'Shades', 'Rose / Bronze',
-    'Auto-Tint · Anti-Fog', 'assets/products/pexels_city_run_pair.jpg',
+    'Auto-Tint · Anti-Fog', 'assets/products/shade2.png',
     6100, 25, 12, 4.9
   UNION ALL SELECT 'PaceSplit 2-in-1 - Citrus', 'Shorts', 'Citrus / Black',
-    'XS-XL · Zip Pocket', 'assets/products/pexels_city_runner.jpg',
+    'XS-XL · Zip Pocket', 'assets/products/shorts2.png',
     3600, 120, 21, 4.8
   UNION ALL SELECT 'PaceSplit Track Short - Crimson', 'Shorts', 'Crimson / White',
-    'S-XXL · Split Hem', 'assets/products/pexels_road_runner.jpg',
+    'S-XXL · Split Hem', 'assets/products/shorts3.png',
     3300, 108, 24, 4.7
+  UNION ALL SELECT 'PaceSplit Training Short - Slate', 'Shorts', 'Slate / Black',
+    'S-XL · Secure Zip Pocket', 'assets/products/shorts4.png',
+    3500, 118, 18, 4.7
+  UNION ALL SELECT 'PaceSplit Race Short - Blue', 'Shorts', 'Blue / White',
+    'S-XXL · Lightweight Split Hem', 'assets/products/shorts5.png',
+    3200, 105, 22, 4.6
   UNION ALL SELECT 'SummitLite 8L Vest - Alpine', 'Vests', 'Alpine / Cobalt',
-    'XS-L · Dual 500ml Flasks', 'assets/products/pexels_hydration_pack.jpg',
+    'XS-L · Dual 500ml Flasks', 'assets/products/runningvest2.png',
     8900, 182, 13, 4.9
   UNION ALL SELECT 'SummitLite 5L Vest - Moss', 'Vests', 'Moss / Black',
-    'S-XL · Soft Flask Ready', 'assets/products/pexels_trail_vest.jpg',
+    'S-XL · Soft Flask Ready', 'assets/products/runningvest3.png',
     7200, 165, 17, 4.7
+  UNION ALL SELECT 'SummitLite 10L Vest - Ember', 'Vests', 'Ember / Graphite',
+    'S-XL · Dual Flask Ready', 'assets/products/runningvest4.png',
+    9200, 185, 11, 4.8
   UNION ALL SELECT 'Tempo Aero Singlet - Electric Blue', 'Outfits', 'Electric Blue / Black',
     'XS-XL · Mesh Back', 'assets/products/pexels_city_run_pair.jpg',
     3900, 96, 20, 4.8
@@ -191,8 +215,8 @@ FROM (
   UNION ALL SELECT 'AeroDry Socks - Violet', 'Accessories', 'Violet / White',
     'EU 36-46 · 2-Pack', 'assets/products/pexels_lacing_shoes.jpg',
     1600, 58, 34, 4.7
-  UNION ALL SELECT 'FinishLine 36-Medal Rack - Bronze', 'Medal Hangers', 'Bronze / Black',
-    'Steel · 36 Medals · Bib Rail', 'assets/products/pexels_race_medal.jpg',
+  UNION ALL SELECT 'FinishLine 36-Medal Holder - Bronze', 'Medal Holders', 'Bronze / Black',
+    'Steel · 36 Medals · Bib Rail', 'assets/products/MedalHolder.png',
     4900, 910, 8, 4.9
   UNION ALL SELECT 'Marathon Belt - Coral', 'Accessories', 'Coral / Black',
     'S-L · 6-Point Bib Hold', 'assets/products/pexels_marathon.jpg',
